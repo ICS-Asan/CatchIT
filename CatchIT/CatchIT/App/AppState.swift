@@ -14,6 +14,12 @@ final class AppState {
     var lastErrorBySource: [Source.ID: String] = [:]
     var lastRefreshedAt: Date?
 
+    // 업데이트
+    var availableUpdate: ReleaseInfo?
+    var isCheckingUpdate: Bool = false
+    var updateCheckError: String?
+    var lastUpdateCheckedAt: Date?
+
     private let bookmarkStore = BookmarkStore()
     private let feedCache = FeedCache()
     private var didBootstrap = false
@@ -75,6 +81,29 @@ final class AppState {
         setupWakeObserver()
         refresh()
         startAutoRefresh()
+
+        Task { await self.checkForUpdates() }
+    }
+
+    /// GitHub Releases에서 최신 버전 확인 후 현재 앱 버전과 비교.
+    func checkForUpdates() async {
+        guard !isCheckingUpdate else { return }
+        isCheckingUpdate = true
+        defer { isCheckingUpdate = false }
+
+        do {
+            let latest = try await UpdateChecker().fetchLatest()
+            let current = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
+            if UpdateChecker.isNewer(latest.versionString, than: current) {
+                availableUpdate = latest
+            } else {
+                availableUpdate = nil
+            }
+            updateCheckError = nil
+        } catch {
+            updateCheckError = error.localizedDescription
+        }
+        lastUpdateCheckedAt = Date()
     }
 
     /// 시스템 sleep에서 깨어났을 때 즉시 wall clock 검증 + 필요 시 refresh.
