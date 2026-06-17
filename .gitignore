@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode
+build/
+DerivedData/
+**/xcuserdata/
+**/*.xcuserstate
+**/*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+.swiftpm/
+**/swift-overrides.hmap
+
+# Swift Package Manager
+Packages/
+Package.pins
+Package.resolved
+.build/
+
+# CatchIT 빌드 산출물
+CatchIT/build/
+
+# CatchIT 배포 산출물 (Releases로만 호스팅)
+dist/
+
+# dmg-assets 원본 백업 (재현 가능)
+dmg-assets/backups/
+
+# Logs / IDE
+*.log
+.idea/
+.vscode/
