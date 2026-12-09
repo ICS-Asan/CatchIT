@@ -154,9 +154,8 @@ final class AppState {
 
     /// 자동 새로고침용. 이미 진행 중이면 skip.
     func refreshIfIdle() {
-        if let task = currentRefreshTask, !task.isCancelled {
-            return
-        }
+        // 완료된 Task는 isCancelled == false로 남으므로 Task 참조가 아닌 진행 플래그로 판단.
+        if isRefreshing { return }
         refresh()
     }
 
@@ -181,6 +180,7 @@ final class AppState {
         }
         lastRefreshedAt = Date()
         isRefreshing = false
+        currentRefreshTask = nil
 
         let snapshot = articlesBySource
         Task.detached(priority: .utility) { [feedCache] in
