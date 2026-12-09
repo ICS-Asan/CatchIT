@@ -36,13 +36,13 @@ final class AppState {
         let fallback = lastRefreshedAt ?? Date()
         return enabledSources
             .flatMap { articlesBySource[$0.id] ?? [] }
-            .sorted { ($0.publishedAt ?? fallback) > ($1.publishedAt ?? fallback) }
+            .sorted { ($0.effectiveDate ?? fallback) > ($1.effectiveDate ?? fallback) }
     }
 
     func articles(for sourceID: Source.ID) -> [Article] {
         let fallback = lastRefreshedAt ?? Date()
         return (articlesBySource[sourceID] ?? [])
-            .sorted { ($0.publishedAt ?? fallback) > ($1.publishedAt ?? fallback) }
+            .sorted { ($0.effectiveDate ?? fallback) > ($1.effectiveDate ?? fallback) }
     }
 
     var bookmarkedIDs: Set<Article.ID> {
@@ -56,7 +56,8 @@ final class AppState {
     var hasNewArticles: Bool {
         for source in enabledSources {
             for article in articlesBySource[source.id] ?? [] {
-                if let publishedAt = article.publishedAt, publishedAt > lastOpenedAt {
+                // 발행일이 없으면 처음 가져온 시각으로 판단.
+                if let date = article.effectiveDate, date > lastOpenedAt {
                     return true
                 }
             }
@@ -167,10 +168,15 @@ final class AppState {
         // 더 새로운 refresh가 시작됐으면 결과 폐기.
         guard generation == refreshGeneration else { return }
 
+        let now = Date()
         for entry in results {
             switch entry.result {
             case .success(let articles):
-                articlesBySource[entry.sourceID] = articles
+                articlesBySource[entry.sourceID] = ArticleProcessing.merge(
+                    fresh: articles,
+                    previous: articlesBySource[entry.sourceID] ?? [],
+                    now: now
+                )
                 lastErrorBySource.removeValue(forKey: entry.sourceID)
             case .failure(let error):
                 // 의도된 cancel은 사용자 에러 메시지에서 제외.
