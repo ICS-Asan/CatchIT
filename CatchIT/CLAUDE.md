@@ -23,7 +23,9 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=macOS" test
 ```
 
-- 서명 인증서(팀 5RBUHH84D8)가 없는 맥에서는 `CODE_SIGNING_ALLOWED=NO`를 붙여 빌드/테스트.
+- 서명 팀은 커밋하지 않음: `Config/Local.xcconfig.example` → `Config/Local.xcconfig`(gitignore)로 복사해 `DEVELOPMENT_TEAM` 지정. `Config/Shared.xcconfig`가 `#include?`로 읽음.
+- Local.xcconfig가 없거나 인증서가 없으면 `CODE_SIGNING_ALLOWED=NO`를 붙여 빌드/테스트.
+- Xcode Signing 탭에서 팀을 바꾸면 pbxproj에 다시 기록되므로, 팀 변경은 Local.xcconfig에서 할 것.
 
 ## Architecture (요약)
 

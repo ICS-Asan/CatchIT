@@ -237,7 +237,7 @@ CatchIT/
 | Swift | Swift 5 모드, Approachable Concurrency, 기본 격리 MainActor |
 | 업데이트 확인 | GitHub Releases API (`ICS-Asan/CatchIT`) — 알림만, 자동 설치 X |
 | 배포 산출물 | `.dmg` (`dmg-assets/make-dmg.sh`, 경로는 저장소 기준 상대) |
-| 코드 서명 | ADP 미가입 → Notarization 없음 |
+| 코드 서명 | ADP 미가입 → Notarization 없음. 팀 ID는 `Config/Local.xcconfig`(gitignore)에서 지정 |
 
 ```bash
 # 테스트 (서명 인증서가 없는 맥에서는 CODE_SIGNING_ALLOWED=NO)

@@ -1,0 +1,6 @@
+// 프로젝트 공통 빌드 설정 (project 레벨 Debug/Release의 base configuration).
+//
+// 서명 팀은 맥/계정마다 달라서 커밋하지 않는다.
+// Config/Local.xcconfig.example 을 Config/Local.xcconfig 로 복사해 본인 팀 ID를 넣는다.
+// 파일이 없으면 무시되며, 이 경우 CODE_SIGNING_ALLOWED=NO 로 빌드/테스트할 수 있다.
+#include? "Local.xcconfig"

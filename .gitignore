@@ -22,6 +22,9 @@ Package.resolved
 !CatchIT/CatchIT.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 .build/
 
+# 맥별 서명 설정 (Config/Local.xcconfig.example 참고)
+CatchIT/Config/Local.xcconfig
+
 # CatchIT 빌드 산출물
 CatchIT/build/
 
