@@ -243,17 +243,11 @@ final class AppState {
     func importBundle(_ bundle: BackupBundle, strategy: ImportStrategy) async {
         switch strategy {
         case .merge:
-            var byID: [Article.ID: Bookmark] = Dictionary(uniqueKeysWithValues: bookmarks.map { ($0.id, $0) })
-            for incoming in bundle.bookmarks where (byID[incoming.id]?.savedAt ?? .distantPast) < incoming.savedAt {
-                byID[incoming.id] = incoming
-            }
-            bookmarks = Array(byID.values).sorted { $0.savedAt > $1.savedAt }
-
-            var enabledMap = Preferences.sourceEnabled
-            for (key, value) in bundle.sourceEnabled {
-                enabledMap[key] = value
-            }
-            Preferences.sourceEnabled = enabledMap
+            bookmarks = BackupMerge.bookmarks(existing: bookmarks, incoming: bundle.bookmarks)
+            Preferences.sourceEnabled = BackupMerge.sourceEnabled(
+                existing: Preferences.sourceEnabled,
+                incoming: bundle.sourceEnabled
+            )
 
         case .replace:
             bookmarks = bundle.bookmarks.sorted { $0.savedAt > $1.savedAt }
