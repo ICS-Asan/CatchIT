@@ -37,6 +37,8 @@ nonisolated struct RSSFeedAdapter: FeedAdapter {
             return convert(entries: atom.entries ?? [])
         case .json:
             throw FeedFetchError.invalidPayload("JSON Feed는 RSSFeedAdapter에서 지원하지 않음")
+        case .rdf:
+            throw FeedFetchError.invalidPayload("RDF(RSS 1.0) 피드는 RSSFeedAdapter에서 지원하지 않음")
         }
     }
 
