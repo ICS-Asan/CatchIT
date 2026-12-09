@@ -65,9 +65,11 @@ final class AppState {
         return false
     }
 
-    /// 앱 첫 등장 시 1회. load 끝난 후 refresh를 별도 Task로 시작 → view lifecycle과 분리.
+    /// 앱 실행 시 1회 (CatchITApp.init). load 끝난 후 refresh를 별도 Task로 시작 → view lifecycle과 분리.
     func bootstrap() async {
+        // await 전에 표시해 중복 호출이 겹쳐도 한 번만 실행.
         guard !didBootstrap else { return }
+        didBootstrap = true
 
         applyEnabledPreferences()
 
@@ -76,8 +78,6 @@ final class AppState {
             articlesBySource = cached
         }
         bookmarks = await bookmarkStore.load()
-
-        didBootstrap = true
 
         setupWakeObserver()
         refresh()

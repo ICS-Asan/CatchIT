@@ -217,7 +217,7 @@ CatchIT/
 - **fetch**: `FeedFetcher`(actor)가 `TaskGroup`으로 어댑터 병렬 호출. 어댑터는 `nonisolated`.
 - **저장소(BookmarkStore, FeedCache)**: actor로 직렬화, 저장은 `Task.detached(priority: .utility)`.
 - **새로고침 트리거**
-  - 팝오버 첫 오픈 시 `bootstrap()` → 캐시·북마크 로드 후 1회 refresh
+  - 앱 실행 시 `CatchITApp.init`에서 `bootstrap()` → 캐시·북마크 로드 후 1회 refresh (테스트 호스트 실행 시 생략)
   - 자동: 5분마다 깨어나 `lastRefreshedAt` 기준 `refreshIntervalSeconds` 경과 시 `refreshIfIdle()`
   - 시스템 wake(`NSWorkspace.didWakeNotification`) 시 즉시 같은 검사
   - 수동 새로고침 버튼, 소스 활성화 시
@@ -245,7 +245,7 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 
 ## 10. 테스트
 
-`CatchITTests` (Swift Testing, 앱 호스트). 팝오버를 열지 않으므로 테스트 중 네트워크·디스크 쓰기는 일어나지 않음.
+`CatchITTests` (Swift Testing, 앱 호스트). 테스트 호스트 실행 시 `bootstrap()`을 건너뛰므로 테스트 중 네트워크·디스크 쓰기는 일어나지 않음.
 
 - `Article.makeID` 안정성
 - `ArticleProcessing` — firstSeenAt 이어받기, 정렬, 상한, dedup
@@ -260,10 +260,9 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 - **HF Papers**: 공식 RSS 대신 `api/daily_papers` JSON 사용.
 - **OpenAI**: `openai.com/news/rss.xml` 사용.
 - **신규 dot 기준**: 마지막 팝오버 오픈 시각.
-- **캐시 우선**: 팝오버 오픈 시 캐시 즉시 표시 → 백그라운드 fetch 후 갱신.
+- **캐시 우선**: 앱 실행 시 캐시 즉시 로드 → 백그라운드 fetch 후 갱신.
 
 ## 12. 미해결 (Tech Open Issues)
 
-- [ ] `bootstrap()`이 팝오버 첫 오픈 시점에 실행 → 앱 실행 직후(로그인 자동 실행 포함)에는 팝오버를 열기 전까지 fetch·자동 새로고침·신규 dot이 동작하지 않음
 - [ ] 사용자 커스텀 RSS URL 추가 (PRD v1.2)
 - [ ] `Package.resolved`가 gitignore됨 → 클론 시점마다 FeedKit 버전이 달라질 수 있음
