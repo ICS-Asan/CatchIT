@@ -54,15 +54,9 @@ final class AppState {
     }
 
     var hasNewArticles: Bool {
-        for source in enabledSources {
-            for article in articlesBySource[source.id] ?? [] {
-                // 발행일이 없으면 처음 가져온 시각으로 판단.
-                if let date = article.effectiveDate, date > lastOpenedAt {
-                    return true
-                }
-            }
+        enabledSources.contains { source in
+            ArticleProcessing.containsNew(articlesBySource[source.id] ?? [], since: lastOpenedAt)
         }
-        return false
     }
 
     /// 앱 실행 시 1회 (CatchITApp.init). load 끝난 후 refresh를 별도 Task로 시작 → view lifecycle과 분리.

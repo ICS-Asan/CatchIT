@@ -149,7 +149,10 @@ fetch 성공 시 소스별로:
 
 ### 4.3 신규 글 dot
 
-- `hasNewArticles`: 활성 소스의 글 중 `effectiveDate > lastOpenedAt`인 것이 있으면 메뉴바 아이콘에 빨간 점.
+- `hasNewArticles`: 활성 소스의 글 중 `firstSeenAt > lastOpenedAt`인 것(마지막 오픈 이후 앱에 새로 들어온 글)이 있으면 메뉴바 아이콘에 빨간 점.
+  - 발행일 기준이 아닌 이유: 발행 후 늦게 피드에 올라온 글을 놓치지 않기 위함.
+  - 소스를 껐다 켜면 그 소스 글이 모두 새로 들어온 것으로 취급되어 점이 한 번 켜짐.
+- 메뉴바 아이콘: `MenuBarExtra` label은 `.overlay`를 무시하므로, 점이 포함된 non-template 이미지로 교체 (아이콘은 그리는 시점 `labelColor`).
 - `lastOpenedAt`은 팝오버가 열릴 때(`FeedView` `.task` / `.onAppear`) 갱신.
 
 ---

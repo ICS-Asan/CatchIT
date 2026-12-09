@@ -86,6 +86,21 @@ struct ArticleProcessingTests {
         #expect(result.first?.title == "n0")
     }
 
+    @Test func 마지막_오픈_이후_처음_가져온_글이_있으면_신규() {
+        let opened = now
+        // 발행은 오픈보다 이르지만 오픈 이후에 처음 가져온 글 → 신규
+        let late = makeArticle("late", published: opened.addingTimeInterval(-3600), firstSeen: opened.addingTimeInterval(60))
+        #expect(ArticleProcessing.containsNew([late], since: opened))
+    }
+
+    @Test func 마지막_오픈_이전에_가져온_글만_있으면_신규_아님() {
+        let opened = now
+        // 발행일이 오픈 이후여도 이미 오픈 전에 가져온 글 → 신규 아님
+        let seen = makeArticle("seen", published: opened.addingTimeInterval(60), firstSeen: opened.addingTimeInterval(-60))
+        let legacy = makeArticle("legacy", published: opened.addingTimeInterval(60), firstSeen: nil)
+        #expect(!ArticleProcessing.containsNew([seen, legacy], since: opened))
+    }
+
     @Test func 중복된_글은_하나만_남긴다() {
         let result = ArticleProcessing.merge(fresh: [makeArticle("a"), makeArticle("a")], previous: [], now: now)
         #expect(result.count == 1)
