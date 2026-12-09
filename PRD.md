@@ -179,8 +179,7 @@
 - Export/Import: `Codable` + `NSSavePanel` / `NSOpenPanel`, 스키마 버전 필드 포함
 
 ### 7.2 최소 지원 OS
-- macOS 14 Sonoma+ (MenuBarExtra 안정성 + SwiftData 활용)
-- 추후 확정
+- macOS 15 Sequoia+ (확정, v0.1 구현 기준)
 
 ### 7.3 배포
 - GitHub Releases에 `.dmg` 또는 `.zip` 업로드
@@ -210,7 +209,7 @@
 - [ ] 북마크 영구 저장 vs 만료 정책 (개수 제한 둘지)
 - [ ] 팝오버 크기 — 고정 vs 가변 (사이드바 너비/콘텐츠 너비 기준값)
 - [ ] 아이콘 디자인 — SF Symbol 활용 vs 커스텀 로고
-- [ ] 미니멈 macOS 버전 확정 (14 Sonoma 가정)
+- [x] 미니멈 macOS 버전 확정 → macOS 15
 - [ ] `All` 탭에서 소스 라벨 표시 방식 (텍스트 / 컬러 dot / 파비콘)
 - [ ] Import 시 기본 동작 (합치기 vs 덮어쓰기 중 어느 쪽을 default 버튼으로 둘지)
 - [ ] Export JSON 스키마 버전 관리 정책

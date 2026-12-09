@@ -18,14 +18,21 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 
 # 캐시 살린 빠른 검증
 xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=macOS" build 2>&1 | tail -80
+
+# 유닛 테스트 (CatchITTests, Swift Testing)
+xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=macOS" test
 ```
+
+- 서명 인증서(팀 5RBUHH84D8)가 없는 맥에서는 `CODE_SIGNING_ALLOWED=NO`를 붙여 빌드/테스트.
 
 ## Architecture (요약)
 
 - **Layer**: `Features/` (SwiftUI) → `Core/` (순수 Swift, 테스트 용이)
 - **State**: `@MainActor @Observable AppState` 단일 진실 (`App/AppState.swift`)
 - **Fetch**: `FeedAdapter` 프로토콜 → `RSSFeedAdapter` / `AnthropicAdapter` / `HuggingFacePapersAdapter` → `FeedFetcher` 가 병렬 호출 + 1s/2s/4s 백오프
-- **Storage** (예정): `~/Library/Application Support/CatchIT/*.json` + `UserDefaults`
+- **후처리**: `ArticleProcessing.merge` — firstSeenAt 이어받기, 최신순 정렬, 소스당 50개
+- **Storage**: Application Support `CatchIT/{bookmarks,feed-cache}.json` (Sandbox 컨테이너) + `UserDefaults`
+- **소스 추가**: `SourcesRegistry.defaults`에 항목 추가 (RSS 아니면 `makeAdapter`에 분기)
 - **Sync**: ADP 미가입 → iCloud 안 씀. JSON Export/Import로 디바이스 간 이동.
 
 ## Code Conventions
@@ -34,3 +41,4 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 - 모델은 `Sendable` + `Codable` 기본
 - `Article.id = sha256(sourceID|url)` — dedup 자연 처리
 - 에러 노출: 사이드바 소스 옆 `⚠︎` + tooltip
+- 테스트할 로직은 `Core/`의 `nonisolated` 순수 함수로 분리 (예: `ArticleProcessing`, `BackupMerge`). 네트워크는 `StubURLProtocol`로 대체
