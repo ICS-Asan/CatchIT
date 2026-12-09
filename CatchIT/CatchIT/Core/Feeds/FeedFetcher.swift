@@ -9,10 +9,13 @@ actor FeedFetcher {
     private let adapters: [FeedAdapter]
     private let retryDelaysNs: [UInt64]
 
-    init(adapters: [FeedAdapter]) {
-        self.adapters = adapters
+    init(
+        adapters: [FeedAdapter],
         // 첫 시도 즉시 + 실패 시 1s / 2s / 4s 대기 후 재시도 (최대 4회)
-        self.retryDelaysNs = [0, 1_000_000_000, 2_000_000_000, 4_000_000_000]
+        retryDelaysNs: [UInt64] = [0, 1_000_000_000, 2_000_000_000, 4_000_000_000]
+    ) {
+        self.adapters = adapters
+        self.retryDelaysNs = retryDelaysNs
     }
 
     func fetchAll() async -> [AdapterResult] {
@@ -35,6 +38,10 @@ actor FeedFetcher {
         for delay in retryDelaysNs {
             if delay > 0 {
                 try? await Task.sleep(nanoseconds: delay)
+            }
+            // 새로고침이 취소됐으면 재시도하지 않음 (취소 시 sleep이 즉시 반환되어 요청만 반복됨).
+            if Task.isCancelled {
+                return AdapterResult(sourceID: adapter.source.id, result: .failure(lastError ?? CancellationError()))
             }
             do {
                 let articles = try await adapter.fetch()

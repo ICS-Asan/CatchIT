@@ -11,14 +11,31 @@
 		0AACE1F12FD662E60014BBA2 /* XMLKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0AACE1F02FD662E60014BBA2 /* XMLKit */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		0AACE2082FD700000014BBA2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0AACE1D72FD662920014BBA2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0AACE1DE2FD662920014BBA2;
+			remoteInfo = CatchIT;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		0AACE1DF2FD662920014BBA2 /* CatchIT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CatchIT.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0AACE2012FD700000014BBA2 /* CatchITTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CatchITTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0AACE20C2FD700000014BBA2 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		0AACE1E12FD662920014BBA2 /* CatchIT */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CatchIT;
+			sourceTree = "<group>";
+		};
+		0AACE2022FD700000014BBA2 /* CatchITTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CatchITTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -33,6 +50,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0AACE2052FD700000014BBA2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -40,14 +64,25 @@
 			isa = PBXGroup;
 			children = (
 				0AACE1E12FD662920014BBA2 /* CatchIT */,
+				0AACE2022FD700000014BBA2 /* CatchITTests */,
+				0AACE20D2FD700000014BBA2 /* Config */,
 				0AACE1E02FD662920014BBA2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		0AACE20D2FD700000014BBA2 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0AACE20C2FD700000014BBA2 /* Shared.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		0AACE1E02FD662920014BBA2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				0AACE1DF2FD662920014BBA2 /* CatchIT.app */,
+				0AACE2012FD700000014BBA2 /* CatchITTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -79,6 +114,29 @@
 			productReference = 0AACE1DF2FD662920014BBA2 /* CatchIT.app */;
 			productType = "com.apple.product-type.application";
 		};
+		0AACE2032FD700000014BBA2 /* CatchITTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0AACE2092FD700000014BBA2 /* Build configuration list for PBXNativeTarget "CatchITTests" */;
+			buildPhases = (
+				0AACE2042FD700000014BBA2 /* Sources */,
+				0AACE2052FD700000014BBA2 /* Frameworks */,
+				0AACE2062FD700000014BBA2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0AACE2072FD700000014BBA2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0AACE2022FD700000014BBA2 /* CatchITTests */,
+			);
+			name = CatchITTests;
+			packageProductDependencies = (
+			);
+			productName = CatchITTests;
+			productReference = 0AACE2012FD700000014BBA2 /* CatchITTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -91,6 +149,10 @@
 				TargetAttributes = {
 					0AACE1DE2FD662920014BBA2 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					0AACE2032FD700000014BBA2 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 0AACE1DE2FD662920014BBA2;
 					};
 				};
 			};
@@ -112,12 +174,20 @@
 			projectRoot = "";
 			targets = (
 				0AACE1DE2FD662920014BBA2 /* CatchIT */,
+				0AACE2032FD700000014BBA2 /* CatchITTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		0AACE1DD2FD662920014BBA2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0AACE2062FD700000014BBA2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -134,11 +204,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0AACE2042FD700000014BBA2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0AACE2072FD700000014BBA2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0AACE1DE2FD662920014BBA2 /* CatchIT */;
+			targetProxy = 0AACE2082FD700000014BBA2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0AACE1E82FD662940014BBA2 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0AACE20C2FD700000014BBA2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -172,7 +258,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 5RBUHH84D8;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -203,6 +288,7 @@
 		};
 		0AACE1E92FD662940014BBA2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0AACE20C2FD700000014BBA2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -236,7 +322,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 5RBUHH84D8;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -265,7 +350,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5RBUHH84D8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
@@ -310,7 +394,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5RBUHH84D8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
@@ -347,6 +430,44 @@
 			};
 			name = Release;
 		};
+		0AACE20A2FD700000014BBA2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.CatchITTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CatchIT.app/Contents/MacOS/CatchIT";
+			};
+			name = Debug;
+		};
+		0AACE20B2FD700000014BBA2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.CatchITTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CatchIT.app/Contents/MacOS/CatchIT";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -368,6 +489,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		0AACE2092FD700000014BBA2 /* Build configuration list for PBXNativeTarget "CatchITTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0AACE20A2FD700000014BBA2 /* Debug */,
+				0AACE20B2FD700000014BBA2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -376,7 +506,7 @@
 			repositoryURL = "https://github.com/nmdias/FeedKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 10.4.0;
+				minimumVersion = 10.10.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

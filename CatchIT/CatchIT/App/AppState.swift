@@ -36,13 +36,13 @@ final class AppState {
         let fallback = lastRefreshedAt ?? Date()
         return enabledSources
             .flatMap { articlesBySource[$0.id] ?? [] }
-            .sorted { ($0.publishedAt ?? fallback) > ($1.publishedAt ?? fallback) }
+            .sorted { ($0.effectiveDate ?? fallback) > ($1.effectiveDate ?? fallback) }
     }
 
     func articles(for sourceID: Source.ID) -> [Article] {
         let fallback = lastRefreshedAt ?? Date()
         return (articlesBySource[sourceID] ?? [])
-            .sorted { ($0.publishedAt ?? fallback) > ($1.publishedAt ?? fallback) }
+            .sorted { ($0.effectiveDate ?? fallback) > ($1.effectiveDate ?? fallback) }
     }
 
     var bookmarkedIDs: Set<Article.ID> {
@@ -54,19 +54,16 @@ final class AppState {
     }
 
     var hasNewArticles: Bool {
-        for source in enabledSources {
-            for article in articlesBySource[source.id] ?? [] {
-                if let publishedAt = article.publishedAt, publishedAt > lastOpenedAt {
-                    return true
-                }
-            }
+        enabledSources.contains { source in
+            ArticleProcessing.containsNew(articlesBySource[source.id] ?? [], since: lastOpenedAt)
         }
-        return false
     }
 
-    /// 앱 첫 등장 시 1회. load 끝난 후 refresh를 별도 Task로 시작 → view lifecycle과 분리.
+    /// 앱 실행 시 1회 (CatchITApp.init). load 끝난 후 refresh를 별도 Task로 시작 → view lifecycle과 분리.
     func bootstrap() async {
+        // await 전에 표시해 중복 호출이 겹쳐도 한 번만 실행.
         guard !didBootstrap else { return }
+        didBootstrap = true
 
         applyEnabledPreferences()
 
@@ -75,8 +72,6 @@ final class AppState {
             articlesBySource = cached
         }
         bookmarks = await bookmarkStore.load()
-
-        didBootstrap = true
 
         setupWakeObserver()
         refresh()
@@ -154,24 +149,28 @@ final class AppState {
 
     /// 자동 새로고침용. 이미 진행 중이면 skip.
     func refreshIfIdle() {
-        if let task = currentRefreshTask, !task.isCancelled {
-            return
-        }
+        // 완료된 Task는 isCancelled == false로 남으므로 Task 참조가 아닌 진행 플래그로 판단.
+        if isRefreshing { return }
         refresh()
     }
 
     private func performRefresh(generation: Int) async {
-        let adapters = SourcesRegistry.makeAdapters(for: enabledSources)
+        let adapters = SourcesRegistry.makeAdapters(for: enabledSources, previous: articlesBySource)
         let fetcher = FeedFetcher(adapters: adapters)
         let results = await fetcher.fetchAll()
 
         // 더 새로운 refresh가 시작됐으면 결과 폐기.
         guard generation == refreshGeneration else { return }
 
+        let now = Date()
         for entry in results {
             switch entry.result {
             case .success(let articles):
-                articlesBySource[entry.sourceID] = articles
+                articlesBySource[entry.sourceID] = ArticleProcessing.merge(
+                    fresh: articles,
+                    previous: articlesBySource[entry.sourceID] ?? [],
+                    now: now
+                )
                 lastErrorBySource.removeValue(forKey: entry.sourceID)
             case .failure(let error):
                 // 의도된 cancel은 사용자 에러 메시지에서 제외.
@@ -181,6 +180,7 @@ final class AppState {
         }
         lastRefreshedAt = Date()
         isRefreshing = false
+        currentRefreshTask = nil
 
         let snapshot = articlesBySource
         Task.detached(priority: .utility) { [feedCache] in
@@ -237,17 +237,11 @@ final class AppState {
     func importBundle(_ bundle: BackupBundle, strategy: ImportStrategy) async {
         switch strategy {
         case .merge:
-            var byID: [Article.ID: Bookmark] = Dictionary(uniqueKeysWithValues: bookmarks.map { ($0.id, $0) })
-            for incoming in bundle.bookmarks where (byID[incoming.id]?.savedAt ?? .distantPast) < incoming.savedAt {
-                byID[incoming.id] = incoming
-            }
-            bookmarks = Array(byID.values).sorted { $0.savedAt > $1.savedAt }
-
-            var enabledMap = Preferences.sourceEnabled
-            for (key, value) in bundle.sourceEnabled {
-                enabledMap[key] = value
-            }
-            Preferences.sourceEnabled = enabledMap
+            bookmarks = BackupMerge.bookmarks(existing: bookmarks, incoming: bundle.bookmarks)
+            Preferences.sourceEnabled = BackupMerge.sourceEnabled(
+                existing: Preferences.sourceEnabled,
+                incoming: bundle.sourceEnabled
+            )
 
         case .replace:
             bookmarks = bundle.bookmarks.sorted { $0.savedAt > $1.savedAt }

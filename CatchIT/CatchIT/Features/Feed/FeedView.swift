@@ -37,15 +37,9 @@ struct FeedView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .task {
-            await appState.bootstrap()
-            appState.markOpened()
-        }
         .onAppear {
-            // 팝오버가 다시 보일 때도 신규 dot 리셋 (이미 bootstrap 후라면 markOpened만 발화)
-            if appState.lastRefreshedAt != nil {
-                appState.markOpened()
-            }
+            // 팝오버가 보일 때마다 신규 dot 리셋. bootstrap은 앱 실행 시 CatchITApp에서 수행.
+            appState.markOpened()
         }
     }
 
