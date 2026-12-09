@@ -326,6 +326,13 @@ final class AppState {
         saveReadHistory()
     }
 
+    /// 우클릭 "안 읽음으로 표시": 기록에서 빼서 흐림 해제 + 읽은 글 탭에서도 제거.
+    func markUnread(_ articleID: Article.ID) {
+        guard readIDs.contains(articleID) else { return }
+        readHistory.removeAll { $0.id == articleID }
+        saveReadHistory()
+    }
+
     func clearReadHistory() {
         readHistory = []
         saveReadHistory()

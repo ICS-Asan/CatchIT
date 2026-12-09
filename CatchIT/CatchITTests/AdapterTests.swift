@@ -39,15 +39,21 @@ struct AdapterTests {
           <entry><title>Atom 글</title>
             <link rel="self" href="https://feed.test/self"/>
             <link rel="alternate" href="https://feed.test/a"/>
+            <summary type="html">&lt;p&gt;Atom &amp;amp; 요약&lt;/p&gt;</summary>
             <updated>2026-12-07T09:00:00Z</updated></entry>
+          <entry><title>본문만 있는 글</title>
+            <link href="https://feed.test/b"/>
+            <content type="html">&lt;p&gt;본문 내용&lt;/p&gt;</content></entry>
         </feed>
         """)])
         let adapter = RSSFeedAdapter(source: source("atom", endpoint), session: StubURLProtocol.makeSession())
         let articles = try await adapter.fetch()
 
-        #expect(articles.count == 1)
+        #expect(articles.count == 2)
         #expect(articles[0].url.absoluteString == "https://feed.test/a")
         #expect(articles[0].publishedAt != nil)
+        #expect(articles[0].summary == "Atom & 요약")
+        #expect(articles[1].summary == "본문 내용") // summary가 없으면 content 사용
     }
 
     @Test func HTTP_오류는_FeedFetchError로_던진다() async {

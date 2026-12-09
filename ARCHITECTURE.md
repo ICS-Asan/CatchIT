@@ -52,7 +52,7 @@ CatchIT/                          # Xcode 프로젝트 루트
 │   │   └── AppState.swift        # 전역 상태, refresh / 자동 새로고침 / import·export
 │   ├── Features/
 │   │   ├── Feed/
-│   │   │   └── FeedView.swift    # 사이드바(All·카테고리별 소스·Saved·읽은 글) + 글 목록 + ArticleRow + 하단(버전·업데이트)
+│   │   │   └── FeedView.swift    # 사이드바(All·소스·Saved·읽은 글) + 검색 + 글 목록(우클릭·요약 미리보기) + 하단(버전·업데이트)
 │   │   └── Settings/
 │   │       ├── SettingsScene.swift
 │   │       ├── GeneralTab.swift  # 자동 실행, 새로고침 주기, 업데이트 확인
@@ -65,7 +65,9 @@ CatchIT/                          # Xcode 프로젝트 루트
 │   │   ├── Feeds/
 │   │   │   ├── FeedAdapter.swift       # protocol + FeedFetchError
 │   │   │   ├── FeedFetcher.swift       # 병렬 fetch + 재시도
-│   │   │   ├── ArticleProcessing.swift # firstSeenAt 이어받기·정렬·소스당 상한
+│   │   │   ├── ArticleProcessing.swift # firstSeenAt 이어받기·정렬·소스당 상한·새 글 판정
+│   │   │   ├── ArticleSearch.swift     # 제목·소스 이름 검색
+│   │   │   ├── SummaryText.swift       # 요약 HTML → 평문 정리·길이 제한
 │   │   │   ├── SourcesRegistry.swift   # 기본 소스 목록 + 어댑터 선택
 │   │   │   └── Adapters/
 │   │   │       ├── RSSFeedAdapter.swift           # RSS 2.0 / Atom 범용
@@ -132,7 +134,7 @@ protocol FeedAdapter: Sendable {
 
 | 어댑터 | 대상 | 방식 |
 | --- | --- | --- |
-| `RSSFeedAdapter` | 기본값 (대부분의 소스) | FeedKit으로 RSS 2.0 / Atom 파싱. Atom은 `rel="alternate"` 링크 우선. JSON Feed·RDF는 미지원 에러 |
+| `RSSFeedAdapter` | 기본값 (대부분의 소스) | FeedKit으로 RSS 2.0 / Atom 파싱. Atom은 `rel="alternate"` 링크 우선, 요약은 `summary` → 없으면 `content`. 요약은 저장 전 `SummaryText`로 정리(300자). JSON Feed·RDF는 미지원 에러 |
 | `AnthropicAdapter` | `anthropic` | `/news` 목록에서 slug+날짜 추출 → 최신 50개 중 **직전 결과에 없는 글만** 개별 페이지의 `og:title`/`og:description` 요청 |
 | `HuggingFacePapersAdapter` | `hf-papers` | `huggingface.co/api/daily_papers` JSON |
 
@@ -169,7 +171,15 @@ fetch 성공 시 소스별로:
 - "읽은 글" 탭에서 최근 읽은 순으로 표시. 설정 → 일반 → 기록에서 전체 삭제.
 - 기기별 정보라 백업에는 포함하지 않음.
 
-### 4.5 팝오버 하단
+### 4.5 글 목록 상호작용
+
+- **검색**: 목록 위 상시 검색창. 선택한 탭 안에서 제목·소스 이름으로 거름(`ArticleSearch`). 탭을 옮겨도 검색어 유지, 검색 중엔 결과 개수 표시. ⌘F로 포커스, ⓧ로 지움 (Esc는 팝오버 닫기와 헷갈려 미사용).
+- **우클릭 메뉴**: 열기 / 링크 복사 / 공유 / 북마크 / 읽음·안 읽음 전환.
+- **요약 미리보기**: 마우스를 올리면 행 배경 강조, 0.5초 머물면 행 아래(공간 없으면 위)에 요약 카드.
+  별도 창(popover)은 메뉴바 창이 포커스를 잃고 닫힐 수 있어 같은 창 안 overlay로 그림.
+  처음 한 번 TipKit 안내, 설정 > 정보에 사용 팁.
+
+### 4.6 팝오버 하단
 
 - 새 버전이 있으면 `vX.Y 사용 가능` (클릭 시 릴리즈 페이지), 그 아래 `Catch IT vX.Y`, `뉴스 업데이트 HH:mm`.
 - 피드 갱신은 앱 업데이트와 헷갈리지 않도록 "뉴스 업데이트"로 표기.
@@ -279,6 +289,7 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 - 어댑터 파싱 — RSS 2.0 / Atom / HF Papers / Anthropic (`StubURLProtocol`로 네트워크 없이, 재사용 시 재요청 없음 검증)
 - `BackupMerge`, `UpdateChecker.isNewer`
 - `ReadHistory` (기록·정리), 새 글 기준선
+- `SummaryText` (HTML 정리·엔티티·길이), `ArticleSearch`
 
 ---
 

@@ -51,7 +51,8 @@ nonisolated struct RSSFeedAdapter: FeedAdapter {
                 title: item.title ?? "(untitled)",
                 url: url,
                 publishedAt: item.pubDate,
-                summary: item.description
+                // 본문 전체를 넣는 피드도 있어 저장 전에 평문으로 정리·길이 제한 (캐시 크기 억제).
+                summary: SummaryText.preview(from: item.description, title: item.title)
             )
         }
     }
@@ -70,7 +71,8 @@ nonisolated struct RSSFeedAdapter: FeedAdapter {
                 title: entry.title ?? "(untitled)",
                 url: url,
                 publishedAt: entry.published ?? entry.updated,
-                summary: nil // AtomFeedSummary는 type 필드만 노출 — 본문 미사용
+                // summary가 없으면 content(본문)로 대체. 저장 전에 평문으로 정리·길이 제한.
+                summary: SummaryText.preview(from: entry.summary?.text ?? entry.content?.text, title: entry.title)
             )
         }
     }
