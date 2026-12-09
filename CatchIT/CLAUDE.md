@@ -19,8 +19,8 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 # 캐시 살린 빠른 검증
 xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=macOS" build 2>&1 | tail -80
 
-# 유닛 테스트 (CatchITTests, Swift Testing)
-xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=macOS" test
+# 유닛 테스트 (CatchITTests, Swift Testing) — CatchIT 스킴(⌘U) 또는 테스트 전용 CatchITTests 스킴
+xcodebuild -project CatchIT.xcodeproj -scheme CatchITTests -destination "platform=macOS" test
 ```
 
 - 서명 팀은 커밋하지 않음: `Config/Local.xcconfig.example` → `Config/Local.xcconfig`(gitignore)로 복사해 `DEVELOPMENT_TEAM` 지정. `Config/Shared.xcconfig`가 `#include?`로 읽음.
