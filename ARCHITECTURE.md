@@ -229,7 +229,7 @@ CatchIT/
 | 항목 | 선택 |
 | --- | --- |
 | 프로젝트 구조 | 단일 Xcode 프로젝트 (폴더 동기화 그룹), 앱 + `CatchITTests` |
-| 외부 의존성 | `FeedKit` (SPM, 10.x up-to-next-major) — `FeedKit`, `XMLKit` 제품 사용 |
+| 외부 의존성 | `FeedKit` (SPM, 10.10.0 이상 11 미만) — `FeedKit`, `XMLKit` 제품 사용. 실제 버전은 커밋된 `Package.resolved`로 잠금 (업데이트는 Xcode에서 명시적으로) |
 | 최소 macOS | 15.0 |
 | Swift | Swift 5 모드, Approachable Concurrency, 기본 격리 MainActor |
 | 업데이트 확인 | GitHub Releases API (`ICS-Asan/CatchIT`) — 알림만, 자동 설치 X |
@@ -265,4 +265,3 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 ## 12. 미해결 (Tech Open Issues)
 
 - [ ] 사용자 커스텀 RSS URL 추가 (PRD v1.2)
-- [ ] `Package.resolved`가 gitignore됨 → 클론 시점마다 FeedKit 버전이 달라질 수 있음

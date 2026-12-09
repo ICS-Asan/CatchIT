@@ -500,7 +500,7 @@
 			repositoryURL = "https://github.com/nmdias/FeedKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 10.4.0;
+				minimumVersion = 10.10.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

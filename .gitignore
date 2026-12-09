@@ -18,6 +18,8 @@ DerivedData/
 Packages/
 Package.pins
 Package.resolved
+# 앱의 의존성 잠금 파일은 추적 (클론마다 FeedKit 버전이 달라지지 않도록)
+!CatchIT/CatchIT.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 .build/
 
 # CatchIT 빌드 산출물
