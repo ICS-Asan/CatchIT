@@ -7,6 +7,7 @@ nonisolated enum Preferences {
         case refreshIntervalSeconds
         case sourceEnabled
         case lastOpenedAt
+        case sourceBaselineAt
     }
 
     private static let defaults = UserDefaults.standard
@@ -29,6 +30,18 @@ nonisolated enum Preferences {
         set {
             guard let data = try? JSONEncoder().encode(newValue) else { return }
             defaults.set(data, forKey: Key.sourceEnabled.rawValue)
+        }
+    }
+
+    /// 소스별 첫 수집 시각. 첫 수집분은 신규 글 표시에서 제외하는 기준선. 키 = `Source.id`.
+    static var sourceBaselineAt: [String: Date] {
+        get {
+            guard let data = defaults.data(forKey: Key.sourceBaselineAt.rawValue) else { return [:] }
+            return (try? JSONDecoder().decode([String: Date].self, from: data)) ?? [:]
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(data, forKey: Key.sourceBaselineAt.rawValue)
         }
     }
 
