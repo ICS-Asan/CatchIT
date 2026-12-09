@@ -4,9 +4,20 @@
 
 set -e
 
-APP_PATH="${1:-/Users/est/Documents/개인/개발/CatchIT/CatchIT/build/Build/Products/Release/CatchIT.app}"
-DMG_OUT="${2:-/Users/est/Documents/개인/개발/CatchIT/dist/CatchIT.dmg}"
-BG_PATH="${3:-/Users/est/Documents/개인/개발/CatchIT/dmg-assets/background.png}"
+# 기본 경로는 저장소 기준 상대 경로 (어느 맥에서 클론해도 동작).
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+APP_PATH="${1:-$REPO_ROOT/CatchIT/build/Build/Products/Release/CatchIT.app}"
+DMG_OUT="${2:-$REPO_ROOT/dist/CatchIT.dmg}"
+BG_PATH="${3:-$SCRIPT_DIR/background.png}"
+
+if [ ! -d "$APP_PATH" ]; then
+    echo "CatchIT.app을 찾을 수 없음: $APP_PATH" >&2
+    echo "Release 빌드 후 다시 실행하거나 첫 번째 인자로 .app 경로를 넘겨주세요." >&2
+    exit 1
+fi
+mkdir -p "$(dirname "$DMG_OUT")"
 
 VOL_NAME="Catch IT"
 STAGE=$(mktemp -d)
@@ -74,7 +85,6 @@ sleep 1
 
 echo "[3.5/5] Applications alias에 시스템 폴더 아이콘 명시 부여"
 SYSTEM_APPS_ICON="/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/ApplicationsFolderIcon.icns"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$SYSTEM_APPS_ICON" ]; then
     swift "$SCRIPT_DIR/set-alias-icon.swift" "$SYSTEM_APPS_ICON" "/Volumes/$VOL_NAME/Applications" || \
         echo "  (아이콘 설정 실패 — alias는 정상 동작하지만 시각 표시는 시스템 기본)"
