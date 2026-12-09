@@ -161,7 +161,7 @@ final class AppState {
     }
 
     private func performRefresh(generation: Int) async {
-        let adapters = SourcesRegistry.makeAdapters(for: enabledSources)
+        let adapters = SourcesRegistry.makeAdapters(for: enabledSources, previous: articlesBySource)
         let fetcher = FeedFetcher(adapters: adapters)
         let results = await fetcher.fetchAll()
 
