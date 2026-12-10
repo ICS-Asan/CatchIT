@@ -25,6 +25,20 @@ struct AboutTab: View {
 
             Divider().padding(.vertical, 6)
 
+            VStack(alignment: .leading, spacing: 6) {
+                Text("사용 팁").font(.callout.weight(.semibold))
+                Label("글에 마우스를 잠시 올려 두면 요약 미리보기", systemImage: "text.bubble")
+                Label("⌘F로 지금 보는 탭 안에서 검색", systemImage: "magnifyingglass")
+                Label("글을 우클릭해 링크 복사·공유·읽음 표시", systemImage: "contextualmenu.and.cursorarrow")
+                Label("파란 점은 지난번에 연 이후 새로 들어온 글", systemImage: "circle.fill")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+
+            Divider().padding(.vertical, 6)
+
             Button {
                 openFeedbackMail()
             } label: {

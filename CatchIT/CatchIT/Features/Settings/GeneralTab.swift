@@ -6,9 +6,10 @@ struct GeneralTab: View {
     @State private var launchAtLogin: Bool = LaunchAtLogin.isEnabled
     @State private var refreshIntervalSeconds: Int = Preferences.refreshIntervalSeconds
     @State private var launchAtLoginError: String?
+    @State private var showClearHistoryConfirm = false
 
     private var appVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
+        AppState.currentAppVersion
     }
 
     var body: some View {
@@ -41,6 +42,41 @@ struct GeneralTab: View {
                 }
                 .onChange(of: refreshIntervalSeconds) { _, newValue in
                     appState.setRefreshIntervalSeconds(newValue)
+                }
+            }
+
+            Section {
+                Picker("글자 크기", selection: Bindable(appState).textSize) {
+                    ForEach(TextSize.allCases) { size in
+                        Text(size.displayName).tag(size)
+                    }
+                }
+                .pickerStyle(.segmented)
+            } footer: {
+                Text("글자를 키우면 팝오버도 함께 커집니다.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("기록") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("읽은 글 기록")
+                        Text("\(appState.readHistory.count)개 · 이 Mac에만 저장되며 백업에 포함되지 않음")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("기록 지우기…") { showClearHistoryConfirm = true }
+                        .disabled(appState.readHistory.isEmpty)
+                }
+                .confirmationDialog(
+                    "읽은 글 기록을 모두 지울까요?",
+                    isPresented: $showClearHistoryConfirm
+                ) {
+                    Button("기록 지우기", role: .destructive) { appState.clearReadHistory() }
+                } message: {
+                    Text("읽은 글 탭과 읽음 표시가 초기화됩니다. 북마크는 그대로 유지됩니다.")
                 }
             }
 

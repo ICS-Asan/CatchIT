@@ -52,7 +52,7 @@ CatchIT/                          # Xcode 프로젝트 루트
 │   │   └── AppState.swift        # 전역 상태, refresh / 자동 새로고침 / import·export
 │   ├── Features/
 │   │   ├── Feed/
-│   │   │   └── FeedView.swift    # 사이드바(All·카테고리별 소스·Saved) + 글 목록 + ArticleRow
+│   │   │   └── FeedView.swift    # 사이드바(All·소스·Saved·읽은 글) + 검색 + 글 목록(우클릭·요약 미리보기) + 하단(버전·업데이트)
 │   │   └── Settings/
 │   │       ├── SettingsScene.swift
 │   │       ├── GeneralTab.swift  # 자동 실행, 새로고침 주기, 업데이트 확인
@@ -61,17 +61,19 @@ CatchIT/                          # Xcode 프로젝트 루트
 │   │       ├── AboutTab.swift
 │   │       └── LaunchAtLogin.swift
 │   ├── Core/
-│   │   ├── Models/               # Article, Source, Bookmark, ReleaseInfo
+│   │   ├── Models/               # Article, Source, Bookmark, ReadRecord(+ReadHistory), ReleaseInfo
 │   │   ├── Feeds/
 │   │   │   ├── FeedAdapter.swift       # protocol + FeedFetchError
 │   │   │   ├── FeedFetcher.swift       # 병렬 fetch + 재시도
-│   │   │   ├── ArticleProcessing.swift # firstSeenAt 이어받기·정렬·소스당 상한
+│   │   │   ├── ArticleProcessing.swift # firstSeenAt 이어받기·정렬·소스당 상한·새 글 판정
+│   │   │   ├── ArticleSearch.swift     # 제목·소스 이름 검색
+│   │   │   ├── SummaryText.swift       # 요약 HTML → 평문 정리·길이 제한
 │   │   │   ├── SourcesRegistry.swift   # 기본 소스 목록 + 어댑터 선택
 │   │   │   └── Adapters/
 │   │   │       ├── RSSFeedAdapter.swift           # RSS 2.0 / Atom 범용
 │   │   │       ├── AnthropicAdapter.swift         # /news HTML 스크랩
 │   │   │       └── HuggingFacePapersAdapter.swift # daily_papers JSON API
-│   │   ├── Storage/              # AppSupportPath, BookmarkStore, FeedCache, Preferences
+│   │   ├── Storage/              # AppSupportPath, BookmarkStore, ReadHistoryStore, FeedCache, Preferences
 │   │   ├── Backup/               # BackupBundle(스키마) + BackupMerge, BackupDocument(FileDocument)
 │   │   └── Updates/              # UpdateChecker (GitHub Releases)
 │   └── Assets.xcassets
@@ -132,7 +134,7 @@ protocol FeedAdapter: Sendable {
 
 | 어댑터 | 대상 | 방식 |
 | --- | --- | --- |
-| `RSSFeedAdapter` | 기본값 (대부분의 소스) | FeedKit으로 RSS 2.0 / Atom 파싱. Atom은 `rel="alternate"` 링크 우선. JSON Feed·RDF는 미지원 에러 |
+| `RSSFeedAdapter` | 기본값 (대부분의 소스) | FeedKit으로 RSS 2.0 / Atom 파싱. Atom은 `rel="alternate"` 링크 우선, 요약은 `summary` → 없으면 `content`. 요약은 저장 전 `SummaryText`로 정리(300자). JSON Feed·RDF는 미지원 에러 |
 | `AnthropicAdapter` | `anthropic` | `/news` 목록에서 slug+날짜 추출 → 최신 50개 중 **직전 결과에 없는 글만** 개별 페이지의 `og:title`/`og:description` 요청 |
 | `HuggingFacePapersAdapter` | `hf-papers` | `huggingface.co/api/daily_papers` JSON |
 
@@ -147,11 +149,41 @@ fetch 성공 시 소스별로:
 3. `effectiveDate` 내림차순 정렬 (같으면 피드 원래 순서 유지).
 4. 소스당 **50개**로 자름 (`maxArticlesPerSource`).
 
-### 4.3 신규 글 dot
+### 4.3 새 글 / 읽음
 
-- `hasNewArticles`: 활성 소스의 글 중 `firstSeenAt > lastOpenedAt`인 것(마지막 오픈 이후 앱에 새로 들어온 글)이 있으면 메뉴바 아이콘에 빨간 점.
-  - 발행일 기준이 아닌 이유: 발행 후 늦게 피드에 올라온 글을 놓치지 않기 위함.
-  - 소스를 껐다 켜면 그 소스 글이 모두 새로 들어온 것으로 취급되어 점이 한 번 켜짐.
+두 표시는 사라지는 기준이 다르다 ("흘끗 보고 대부분은 클릭하지 않는" 사용 패턴 기준).
+
+| 표시 | 의미 | 기준 | 사라지는 시점 |
+| --- | --- | --- | --- |
+| 메뉴바 빨간 점 | 마지막 오픈 이후 새로 들어온 글이 있음 | `firstSeenAt > lastOpenedAt` | 팝오버를 열 때 |
+| 글 앞 파란 점 + 사이드바 개수 | 지난번에 본 이후 새로 온 글 | `firstSeenAt > newMarkerCutoff` | 다음에 팝오버를 열 때 (클릭과 무관) |
+| 흐린 제목 | 열어 본 글 | 읽은 기록에 있음 | 기록 지우기 / 기록 정리 시 |
+
+- 발행일 기준이 아닌 이유: 발행 후 늦게 피드에 올라온 글을 놓치지 않기 위함.
+- `newMarkerCutoff`: 팝오버를 열 때 직전 `lastOpenedAt`으로 고정 → 열어 둔 동안은 표시 유지.
+- **기준선(`sourceBaselineAt`)**: 소스별 첫 수집 시각. 첫 수집분(설치 직후, 소스를 다시 켠 직후)은 새 글로 치지 않음 → 처음 설치하면 표시 없이 시작.
+- 판정은 `ArticleProcessing.isNew(_:since:baseline:)`.
+
+### 4.4 읽은 기록
+
+- 글을 열면(`markRead`) 글 스냅샷 + 읽은 시각을 `ReadRecord`로 기록 (최근 읽은 순, 같은 글은 맨 앞으로).
+- 보관: 최근 200개 + 현재 피드에 남아 있는 글의 기록 (`ReadHistory.pruned`). 새로고침 후 정리.
+- "읽은 글" 탭에서 최근 읽은 순으로 표시. 설정 → 일반 → 기록에서 전체 삭제.
+- 기기별 정보라 백업에는 포함하지 않음.
+
+### 4.5 글 목록 상호작용
+
+- **검색**: 목록 위 상시 검색창. 선택한 탭 안에서 제목·소스 이름으로 거름(`ArticleSearch`). 탭을 옮겨도 검색어 유지, 검색 중엔 결과 개수 표시. ⌘F로 포커스, ⓧ로 지움 (Esc는 팝오버 닫기와 헷갈려 미사용).
+- **우클릭 메뉴**: 열기 / 링크 복사 / 공유 / 북마크 / 읽음·안 읽음 전환.
+- **요약 미리보기**: 마우스를 올리면 행 배경 강조, 0.5초 머물면 행 아래(공간 없으면 위)에 요약 카드.
+  별도 창(popover)은 메뉴바 창이 포커스를 잃고 닫힐 수 있어 같은 창 안 overlay로 그림.
+  처음 한 번 TipKit 안내, 설정 > 정보에 사용 팁.
+
+### 4.6 팝오버 하단
+
+- 새 버전이 있으면 `vX.Y 사용 가능` (클릭 시 릴리즈 페이지), 그 아래 `Catch IT vX.Y`, `뉴스 업데이트 HH:mm`.
+- 피드 갱신은 앱 업데이트와 헷갈리지 않도록 "뉴스 업데이트"로 표기.
+- 앱 업데이트 확인: 실행 시 + 자동 새로고침 루프에서 24시간마다.
 - 메뉴바 아이콘: `MenuBarExtra` label은 `.overlay`를 무시하므로, 점이 포함된 non-template 이미지로 교체 (아이콘은 그리는 시점 `labelColor`).
 - `lastOpenedAt`은 팝오버가 열릴 때(`FeedView` `.task` / `.onAppear`) 갱신.
 
@@ -181,6 +213,7 @@ fetch 성공 시 소스별로:
 ```
 CatchIT/
 ├── bookmarks.json     # [Bookmark]
+├── read-history.json  # [ReadRecord] — 읽음 표시 + 읽은 글 탭
 └── feed-cache.json    # [Source.ID: [Article]] — 앱 오픈 즉시 표시 + 오프라인 폴백
 ```
 
@@ -188,6 +221,7 @@ CatchIT/
 - `lastOpenedAt: Date` — 신규 dot 기준
 - `refreshIntervalSeconds: Int` — 기본 1800
 - `sourceEnabled: [String: Bool]` (JSON) — 사용자가 바꾼 소스 on/off만 저장, 없으면 코드 기본값
+- `sourceBaselineAt: [String: Date]` (JSON) — 소스별 첫 수집 시각 (새 글 기준선)
 
 자동 실행은 `SMAppService`(`LaunchAtLogin`)가 시스템 상태로 관리.
 
@@ -254,6 +288,8 @@ xcodebuild -project CatchIT.xcodeproj -scheme CatchIT -destination "platform=mac
 - `ArticleProcessing` — firstSeenAt 이어받기, 정렬, 상한, dedup
 - 어댑터 파싱 — RSS 2.0 / Atom / HF Papers / Anthropic (`StubURLProtocol`로 네트워크 없이, 재사용 시 재요청 없음 검증)
 - `BackupMerge`, `UpdateChecker.isNewer`
+- `ReadHistory` (기록·정리), 새 글 기준선
+- `SummaryText` (HTML 정리·엔티티·길이), `ArticleSearch`
 
 ---
 

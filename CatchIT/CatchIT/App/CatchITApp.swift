@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 @main
 struct CatchITApp: App {
@@ -11,6 +12,8 @@ struct CatchITApp: App {
         _appState = State(initialValue: state)
         if !Self.isRunningTests {
             Task { await state.bootstrap() }
+            // 첫 사용 안내(요약 미리보기 등). 표시 여부는 TipKit이 기기에 저장.
+            try? Tips.configure()
         }
     }
 
@@ -66,7 +69,7 @@ struct CatchITApp: App {
         MenuBarExtra {
             FeedView()
                 .environment(appState)
-                .frame(width: 520, height: 560)
+                .frame(width: appState.textSize.popoverWidth, height: appState.textSize.popoverHeight)
         } label: {
             // MenuBarExtra label은 이미지/텍스트만 상태바 아이템으로 옮겨 그리고
             // .overlay 같은 뷰 합성은 무시함 → 점을 이미지 자체에 포함시켜 교체.

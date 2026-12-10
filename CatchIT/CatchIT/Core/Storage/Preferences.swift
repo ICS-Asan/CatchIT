@@ -7,6 +7,8 @@ nonisolated enum Preferences {
         case refreshIntervalSeconds
         case sourceEnabled
         case lastOpenedAt
+        case sourceBaselineAt
+        case textSize
     }
 
     private static let defaults = UserDefaults.standard
@@ -30,6 +32,26 @@ nonisolated enum Preferences {
             guard let data = try? JSONEncoder().encode(newValue) else { return }
             defaults.set(data, forKey: Key.sourceEnabled.rawValue)
         }
+    }
+
+    /// 소스별 첫 수집 시각. 첫 수집분은 신규 글 표시에서 제외하는 기준선. 키 = `Source.id`.
+    static var sourceBaselineAt: [String: Date] {
+        get {
+            guard let data = defaults.data(forKey: Key.sourceBaselineAt.rawValue) else { return [:] }
+            return (try? JSONDecoder().decode([String: Date].self, from: data)) ?? [:]
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(data, forKey: Key.sourceBaselineAt.rawValue)
+        }
+    }
+
+    /// 팝오버 글자 크기. 화면(배율)에 따라 고르는 값이라 백업에는 넣지 않음.
+    static var textSize: TextSize {
+        get {
+            defaults.string(forKey: Key.textSize.rawValue).flatMap(TextSize.init(rawValue:)) ?? .default
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.textSize.rawValue) }
     }
 
     static var lastOpenedAt: Date? {

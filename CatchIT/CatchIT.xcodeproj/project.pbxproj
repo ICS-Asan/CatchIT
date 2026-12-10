@@ -70,14 +70,6 @@
 			);
 			sourceTree = "<group>";
 		};
-		0AACE20D2FD700000014BBA2 /* Config */ = {
-			isa = PBXGroup;
-			children = (
-				0AACE20C2FD700000014BBA2 /* Shared.xcconfig */,
-			);
-			path = Config;
-			sourceTree = "<group>";
-		};
 		0AACE1E02FD662920014BBA2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -85,6 +77,14 @@
 				0AACE2012FD700000014BBA2 /* CatchITTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		0AACE20D2FD700000014BBA2 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0AACE20C2FD700000014BBA2 /* Shared.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
