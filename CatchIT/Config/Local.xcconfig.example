@@ -1,0 +1,3 @@
+// Config/Local.xcconfig 로 복사해서 사용 (gitignore 대상).
+// 팀 ID: Xcode > Settings > Accounts 또는 developer.apple.com 의 Membership 에서 확인.
+DEVELOPMENT_TEAM = XXXXXXXXXX

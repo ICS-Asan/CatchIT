@@ -106,10 +106,11 @@ nonisolated enum SourcesRegistry {
     ]
 
     /// Source 1개에 맞는 어댑터 생성. 새 소스 추가 시 여기에 분기 추가.
-    static func makeAdapter(for source: Source) -> FeedAdapter {
+    /// - Parameter previous: 직전 fetch 결과. 글마다 추가 요청이 필요한 어댑터가 재사용.
+    static func makeAdapter(for source: Source, previous: [Article] = []) -> FeedAdapter {
         switch source.id {
         case "anthropic":
-            return AnthropicAdapter(source: source)
+            return AnthropicAdapter(source: source, previous: previous)
         case "hf-papers":
             return HuggingFacePapersAdapter(source: source)
         default:
@@ -117,7 +118,10 @@ nonisolated enum SourcesRegistry {
         }
     }
 
-    static func makeAdapters(for sources: [Source]) -> [FeedAdapter] {
-        sources.map(makeAdapter(for:))
+    static func makeAdapters(
+        for sources: [Source],
+        previous: [Source.ID: [Article]] = [:]
+    ) -> [FeedAdapter] {
+        sources.map { makeAdapter(for: $0, previous: previous[$0.id] ?? []) }
     }
 }
