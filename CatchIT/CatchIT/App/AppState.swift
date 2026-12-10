@@ -20,6 +20,9 @@ final class AppState {
     }
     private(set) var readIDs: Set<Article.ID> = []
     var refreshIntervalSeconds: Int = Preferences.refreshIntervalSeconds
+    var textSize: TextSize = Preferences.textSize {
+        didSet { Preferences.textSize = textSize }
+    }
     var isRefreshing: Bool = false
     var lastErrorBySource: [Source.ID: String] = [:]
     var lastRefreshedAt: Date?

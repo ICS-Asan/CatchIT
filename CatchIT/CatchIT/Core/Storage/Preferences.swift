@@ -8,6 +8,7 @@ nonisolated enum Preferences {
         case sourceEnabled
         case lastOpenedAt
         case sourceBaselineAt
+        case textSize
     }
 
     private static let defaults = UserDefaults.standard
@@ -43,6 +44,14 @@ nonisolated enum Preferences {
             guard let data = try? JSONEncoder().encode(newValue) else { return }
             defaults.set(data, forKey: Key.sourceBaselineAt.rawValue)
         }
+    }
+
+    /// 팝오버 글자 크기. 화면(배율)에 따라 고르는 값이라 백업에는 넣지 않음.
+    static var textSize: TextSize {
+        get {
+            defaults.string(forKey: Key.textSize.rawValue).flatMap(TextSize.init(rawValue:)) ?? .default
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.textSize.rawValue) }
     }
 
     static var lastOpenedAt: Date? {

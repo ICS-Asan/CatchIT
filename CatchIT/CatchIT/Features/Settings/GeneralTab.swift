@@ -45,6 +45,19 @@ struct GeneralTab: View {
                 }
             }
 
+            Section {
+                Picker("글자 크기", selection: Bindable(appState).textSize) {
+                    ForEach(TextSize.allCases) { size in
+                        Text(size.displayName).tag(size)
+                    }
+                }
+                .pickerStyle(.segmented)
+            } footer: {
+                Text("글자를 키우면 팝오버도 함께 커집니다.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("기록") {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {

@@ -69,7 +69,7 @@ struct CatchITApp: App {
         MenuBarExtra {
             FeedView()
                 .environment(appState)
-                .frame(width: 520, height: 560)
+                .frame(width: appState.textSize.popoverWidth, height: appState.textSize.popoverHeight)
         } label: {
             // MenuBarExtra label은 이미지/텍스트만 상태바 아이템으로 옮겨 그리고
             // .overlay 같은 뷰 합성은 무시함 → 점을 이미지 자체에 포함시켜 교체.

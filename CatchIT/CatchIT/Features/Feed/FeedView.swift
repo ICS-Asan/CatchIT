@@ -40,6 +40,8 @@ struct FeedView: View {
         }
     }
 
+    private var textSize: TextSize { appState.textSize }
+
     enum Selection: Hashable {
         case all
         case source(Source.ID)
@@ -50,7 +52,7 @@ struct FeedView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-                .frame(width: 160)
+                .frame(width: textSize.sidebarWidth)
             Divider()
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -94,7 +96,7 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 0) {
             // 헤더 (sticky)
             HStack(spacing: 8) {
-                Text("Catch IT").font(.headline)
+                Text("Catch IT").font(.system(size: textSize.body, weight: .semibold))
                 Spacer()
                 Button {
                     appState.refresh()
@@ -140,7 +142,7 @@ struct FeedView: View {
                         let sources = appState.enabledSources.filter { $0.category == category }
                         if !sources.isEmpty {
                             Text(category.displayName)
-                                .font(.caption2.weight(.semibold))
+                                .font(.system(size: textSize.caption, weight: .semibold))
                                 .textCase(.uppercase)
                                 .foregroundStyle(.tertiary)
                                 .padding(.top, 10)
@@ -159,7 +161,7 @@ struct FeedView: View {
                                 if let errorMessage {
                                     let displayed = errorMessage.isEmpty ? "Fetch 실패 — 다음 새로고침 시 재시도" : errorMessage
                                     Text(displayed)
-                                        .font(.caption2)
+                                        .font(.system(size: textSize.caption))
                                         .foregroundStyle(.orange)
                                         .lineLimit(2)
                                         .padding(.leading, 28)
@@ -199,7 +201,7 @@ struct FeedView: View {
                     NSWorkspace.shared.open(update.htmlURL)
                 } label: {
                     Label("\(update.tagName) 사용 가능", systemImage: "arrow.up.circle.fill")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: textSize.caption + 1, weight: .semibold))
                         .foregroundStyle(Color.accentColor)
                 }
                 .buttonStyle(.plain)
@@ -213,7 +215,7 @@ struct FeedView: View {
                 Text("뉴스 불러오는 중…")
             }
         }
-        .font(.caption2)
+        .font(.system(size: textSize.caption))
         .foregroundStyle(.tertiary)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -238,21 +240,22 @@ struct FeedView: View {
                 Spacer()
                 if newCount > 0 {
                     Text("\(newCount)")
-                        .font(.caption2.weight(.semibold))
+                        .font(.system(size: textSize.caption, weight: .semibold))
                         .foregroundStyle(Color.accentColor)
                         .help("새 글 \(newCount)개")
                 }
                 if let count, count > 0 {
                     Text("\(count)")
-                        .font(.caption2)
+                        .font(.system(size: textSize.caption))
                         .foregroundStyle(.secondary)
                 }
                 if hasError {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                        .font(.caption)
+                        .font(.system(size: textSize.caption + 1))
                 }
             }
+            .font(.system(size: textSize.body))
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
             .background(selection == target ? Color.accentColor.opacity(0.18) : .clear)
@@ -289,7 +292,7 @@ struct FeedView: View {
                 .help("검색어 지우기")
             }
         }
-        .font(.callout)
+        .font(.system(size: textSize.body))
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6))
@@ -314,7 +317,7 @@ struct FeedView: View {
 
         if isSearching {
             Text("\"\(trimmedQuery)\" 검색 결과 \(articles.count)개")
-                .font(.caption)
+                .font(.system(size: textSize.meta))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
@@ -326,13 +329,13 @@ struct FeedView: View {
             VStack(spacing: 8) {
                 if appState.isRefreshing && !isSearching {
                     ProgressView()
-                    Text("불러오는 중…").font(.caption).foregroundStyle(.secondary)
+                    Text("불러오는 중…").font(.system(size: textSize.meta)).foregroundStyle(.secondary)
                 } else {
                     Image(systemName: isSearching ? "magnifyingglass" : "tray")
                         .font(.system(size: 28))
                         .foregroundStyle(.secondary)
                     Text(isSearching ? "검색 결과가 없습니다" : emptyMessage)
-                        .font(.callout)
+                        .font(.system(size: textSize.body))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -365,6 +368,7 @@ struct FeedView: View {
             isNew: showsNewMarker && appState.isNew(article),
             isRead: showsReadStyle && isRead,
             isBookmarked: isBookmarked,
+            textSize: textSize,
             onOpen: { open(article) },
             onToggleBookmark: { appState.toggleBookmark(for: article) },
             onHover: { hovering in hoverChanged(article, hovering: hovering) }
@@ -441,16 +445,16 @@ struct FeedView: View {
            let article = articles.first(where: { $0.id == previewID }),
            let text = SummaryText.preview(from: article.summary, title: article.title) {
             let rowRect = proxy[anchor]
-            let estimatedCardHeight: CGFloat = 150
+            let estimatedCardHeight = textSize.summary * 15
             let placeBelow = rowRect.maxY + estimatedCardHeight < proxy.size.height
             VStack(spacing: 0) {
                 if placeBelow {
                     Color.clear.frame(height: max(0, rowRect.maxY - 4))
-                    SummaryPreviewCard(text: text)
+                    SummaryPreviewCard(text: text, fontSize: textSize.summary)
                     Spacer(minLength: 0)
                 } else {
                     Spacer(minLength: 0)
-                    SummaryPreviewCard(text: text)
+                    SummaryPreviewCard(text: text, fontSize: textSize.summary)
                     Color.clear.frame(height: max(0, proxy.size.height - rowRect.minY - 4))
                 }
             }
@@ -510,6 +514,7 @@ private struct ArticleRow: View {
     /// 열어 본 글 → 제목을 흐리게.
     let isRead: Bool
     let isBookmarked: Bool
+    let textSize: TextSize
     let onOpen: () -> Void
     let onToggleBookmark: () -> Void
     let onHover: (Bool) -> Void
@@ -527,7 +532,8 @@ private struct ArticleRow: View {
             Circle()
                 .fill(isNew ? Color.accentColor : .clear)
                 .frame(width: 7, height: 7)
-                .padding(.top, 5)
+                // 제목 첫 줄 가운데에 맞춤
+                .padding(.top, (textSize.body * 1.2 - 7) / 2)
                 .accessibilityLabel(isNew ? "새 글" : "")
 
             Button {
@@ -535,12 +541,12 @@ private struct ArticleRow: View {
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(article.title)
-                        .font(.callout)
+                        .font(.system(size: textSize.body))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .foregroundStyle(isRead ? .secondary : .primary)
                     Text(metaText)
-                        .font(.caption2)
+                        .font(.system(size: textSize.meta))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -574,10 +580,11 @@ private struct ArticleRow: View {
 /// 마우스를 올렸을 때 글 아래에 뜨는 요약 카드.
 private struct SummaryPreviewCard: View {
     let text: String
+    let fontSize: CGFloat
 
     var body: some View {
         Text(text)
-            .font(.caption)
+            .font(.system(size: fontSize))
             .foregroundStyle(.primary)
             .lineLimit(8)
             .fixedSize(horizontal: false, vertical: true)
